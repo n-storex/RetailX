@@ -461,6 +461,14 @@ tr.muted td{opacity:.5}
 .srow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .mv-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mv-h #mvF{display:inline-flex}
+.range-bar{display:flex;align-items:flex-end;gap:10px 12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm)}
+.range-bar .field{width:min(100%,180px)}
+.range-dash{padding-bottom:10px;color:var(--muted)}
+.range-bar .chips{margin-left:auto}
+.rg-reset{align-self:flex-end;min-height:34px}
+.range-bar .err{flex-basis:100%}
+.range-bar .err:empty{display:none}
+.dash-tools .seg{max-width:100%;overflow-x:auto}
 .dash-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px;font-size:.86rem}
 .fhint{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
@@ -591,6 +599,16 @@ td small{color:var(--muted);font-size:.75rem}
   th:last-child,td:last-child{padding-right:16px}
   .page-h .search{width:100%}
   .sell-tools{width:100%}
+  .dash-tools{width:100%}
+  .dash-tools .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+  .dash-tools .seg button{padding:6px 2px;font-size:.8rem;white-space:normal;line-height:1.2}
+  .range-bar{display:grid;grid-template-columns:1fr 1fr;padding:12px}
+  .range-bar .field{width:auto;min-width:0}
+  .range-bar .inp{font-size:15px;padding-inline:8px}
+  .range-dash{display:none}
+  .range-bar .chips{grid-column:1/-1;margin-left:0}
+  .rg-reset{grid-column:1/-1;width:100%}
+  .range-bar .err{grid-column:1/-1}
   .scan-view{aspect-ratio:3/4;max-height:48vh}
   .modal{place-items:end stretch;padding:0}
   .modal-card,.modal-card.wide{width:100%;max-height:92vh;border-radius:18px 18px 0 0}
@@ -644,7 +662,7 @@ td small{color:var(--muted);font-size:.75rem}
         <p class="auth-hint" id="suImport" hidden>มีข้อมูลเดิมอยู่แล้ว? <button class="linkbtn" type="button" data-bk-import>นำเข้าไฟล์ pos-data.json หรือไฟล์สำรอง</button></p>
       </form>
     </div>
-    <div class="auth-f"><span class="sdot" id="authDot"></span><span id="authState">กำลังเชื่อมต่อข้อมูล…</span><span class="ver">v2.4 ออนไลน์</span></div>
+    <div class="auth-f"><span class="sdot" id="authDot"></span><span id="authState">กำลังเชื่อมต่อข้อมูล…</span><span class="ver">v2.7 ออนไลน์</span></div>
   </div>
 </div>
 
@@ -825,15 +843,23 @@ td small{color:var(--muted);font-size:.75rem}
       <div><h2>Dashboard</h2><p id="dashRange"></p></div>
       <div class="dash-tools">
         <div class="seg" id="periodSeg">
-          <button data-p="today">วันนี้</button><button data-p="7d">7 วัน</button><button data-p="30d">30 วัน</button><button data-p="all">ทั้งหมด</button>
+          <button data-p="today">วันนี้</button><button data-p="7d">7 วัน</button><button data-p="30d">30 วัน</button><button data-p="all">ทั้งหมด</button><button data-p="custom">กำหนดเอง</button>
         </div>
         <button class="btn" id="xlsBtn" title="เลือกช่วงเวลาและข้อมูลก่อนส่งออก"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>ส่งออก Excel</button>
       </div>
     </div>
+    <div class="range-bar" id="rangeBar" hidden>
+      <div class="field"><label for="rgFrom">ตั้งแต่วันที่</label><input class="inp" type="date" id="rgFrom"></div>
+      <span class="range-dash" aria-hidden="true">–</span>
+      <div class="field"><label for="rgTo">ถึงวันที่</label><input class="inp" type="date" id="rgTo"></div>
+      <div class="chips" id="rgQuick"><button type="button" class="chip" data-rq="month">เดือนนี้</button><button type="button" class="chip" data-rq="lastmonth">เดือนที่แล้ว</button><button type="button" class="chip" data-rq="year">ปีนี้</button><button type="button" class="chip" data-rq="lastyear">ปีที่แล้ว</button></div>
+      <button type="button" class="btn sm rg-reset" id="rgReset" title="ล้างช่วงวันที่ที่กำหนดเอง กลับไปแสดงข้อมูลทั้งหมด"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>ค่าเริ่มต้น</button>
+      <span class="err" id="rgErr"></span>
+    </div>
     <div class="fbar" id="dFilters"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid g2">
-      <div class="card"><div class="card-h"><h3>ยอดขายรายวัน</h3><span class="s" id="dDailyS"></span></div><div id="dDaily"></div></div>
+      <div class="card"><div class="card-h"><h3 id="dDailyT">ยอดขายรายวัน</h3><span class="s" id="dDailyS"></span></div><div id="dDaily"></div></div>
       <div class="card"><div class="card-h"><h3>สัดส่วนการขายตามหมวด</h3><span class="s">ตามยอดขาย (บาท)</span></div><div id="dSalesCat"></div></div>
       <div class="card"><div class="card-h"><h3>สินค้าขายดี</h3><span class="s">Top 10 ตามจำนวนชิ้น</span></div><div id="dTop"></div></div>
       <div class="card"><div class="card-h"><h3>สัดส่วนสต๊อกตามหมวด</h3><span class="s">ตามจำนวนชิ้นคงเหลือ</span></div><div id="dStockCat"></div></div>
@@ -1044,9 +1070,10 @@ const IC={
   plug:I('<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/>')
 };
 
+const DEFAULT_PERIOD='all'; /* Dashboard range when the app opens and after "ค่าเริ่มต้น" */
 const S={db:null,canWrite:true,products:[],sales:[],receipts:[],users:[],cats:[],disc:{type:'baht',v:0},loaded:{p:false,s:false,r:false,u:false,c:false},
   meId:null,isOwner:false,editUid:null,
-  cart:[],sellCat:'all',prodCat:'all',stockCat:'all',pay:'cash',period:'7d',df:{day:null,cat:null,pid:null},tab:'sell',editId:null,busy:false};
+  cart:[],sellCat:'all',prodCat:'all',stockCat:'all',pay:'cash',period:DEFAULT_PERIOD,df:{day:null,cat:null,pid:null},tab:'sell',editId:null,busy:false};
 
 /* ---------- derived ---------- */
 function stockMap(){const m={};
@@ -1647,7 +1674,20 @@ $('rform').addEventListener('submit',async e=>{e.preventDefault();if(!S.db)retur
 
 /* ---- dashboard ---- */
 /* cross-filter: S.df = {day, cat, pid}; each chart ignores its own dimension so the other choices stay visible */
-function periodStart(){const n=Date.now();return S.period==='today'?startOfDay(n):S.period==='7d'?startOfDay(n)-6*DAY:S.period==='30d'?startOfDay(n)-29*DAY:0}
+/* dashboard range: [first day, last day] as local midnights, both inclusive */
+const nextDay=t=>startOfDay(t+DAY*1.5);
+function periodRange(){const t=startOfDay(Date.now());
+  if(S.period==='today')return[t,t];if(S.period==='7d')return[startOfDay(t-6*DAY),t];if(S.period==='30d')return[startOfDay(t-29*DAY),t];
+  if(S.period==='custom'&&S.range)return[S.range.from,S.range.to];
+  return[S.sales.length?startOfDay(Math.min(...S.sales.map(s=>s.at))):t,t]}
+function periodStart(){return S.period==='all'?0:periodRange()[0]}
+function periodEnd(){return S.period==='all'?Infinity:nextDay(periodRange()[1])}
+function quickRange(k){const d=new Date(startOfDay(Date.now())),y=d.getFullYear(),m=d.getMonth(),t=d.getTime();
+  if(k==='month')return[new Date(y,m,1).getTime(),t];if(k==='lastmonth')return[new Date(y,m-1,1).getTime(),new Date(y,m,0).getTime()];
+  if(k==='year')return[new Date(y,0,1).getTime(),t];return[new Date(y-1,0,1).getTime(),new Date(y-1,11,31).getTime()]}
+function setRange(a,b){if(a==null||b==null){$('rgErr').textContent='เลือกวันที่ให้ครบทั้งสองช่อง';return}
+  if(a>b){$('rgErr').textContent='วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด';return}
+  $('rgErr').textContent='';S.period='custom';S.range={from:a,to:b};S.df.day=null;$('rgFrom').value=dstr(a);$('rgTo').value=dstr(b);renderDash()}
 const dayOk=(s,skip)=>skip==='day'||S.df.day==null||(s.at>=S.df.day&&s.at<S.df.day+DAY);
 const itemOk=(it,skip)=>(skip==='cat'||!S.df.cat||it.cat===S.df.cat)&&(skip==='pid'||!S.df.pid||it.pid===S.df.pid);
 function fSales(base,skip){return base.filter(s=>dayOk(s,skip)).map(s=>{const items=(s.items||[]).filter(it=>itemOk(it,skip));
@@ -1670,14 +1710,17 @@ function donut(parts,centerTop,centerBot,sel){
     <div class="legend">${parts.map(p=>`<button class="row${sel===p.k?' is-on':''}" data-f="cat" data-v="${p.k}" aria-pressed="${sel===p.k}"><span class="dot" style="background:${p.color}"></span><span>${esc(p.label)}</span><span class="pct">${tot?(p.v/tot*100).toFixed(1):'0.0'}%</span><span class="val">${p.fmt(p.v)}</span></button>`).join('')}</div></div>`}
 function renderDash(){
   document.querySelectorAll('#periodSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.period));
-  const F=S.df,t0=periodStart(),base=S.sales.filter(s=>s.at>=t0),sm=stockMap();
+  const F=S.df,t0=periodStart(),t1=periodEnd(),base=S.sales.filter(s=>s.at>=t0&&s.at<t1),sm=stockMap();
+  const [r0,r1]=periodRange();$('rangeBar').hidden=S.period!=='custom';
+  if(S.period==='custom'&&document.activeElement!==$('rgFrom')&&document.activeElement!==$('rgTo')){$('rgFrom').value=dstr(r0);$('rgTo').value=dstr(r1)}
   const sales=fSales(base),so=soldMap(sales);
   const rev=sales.reduce((a,s)=>a+s.total,0),pcs=sales.reduce((a,s)=>a+(s.qty||0),0);
   const act=activeProducts(),actF=act.filter(p=>(!F.cat||p.cat===F.cat)&&(!F.pid||p.id===F.pid));
   const stockPcs=actF.reduce((a,p)=>a+Math.max(0,sm[p.id]||0),0),stockVal=actF.reduce((a,p)=>a+Math.max(0,sm[p.id]||0)*p.price,0);
   const low=actF.filter(p=>(sm[p.id]||0)<=(+p.minStock||0)).length;
   $('dashRange').textContent=F.day!=null?new Date(F.day).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
-    :S.period==='all'?'ข้อมูลทั้งหมด':`${new Date(t0).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})} – วันนี้`;
+    :S.period==='all'?'ข้อมูลทั้งหมด':(()=>{const fd=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+      return r0===r1?fd(r0):`${fd(r0)} – ${r1===startOfDay(Date.now())?'วันนี้':fd(r1)} (${fmt(Math.round((r1-r0)/DAY)+1)} วัน)`})();
   // active filters
   const chips=[];
   if(F.day!=null)chips.push(['day','วันที่ '+dl(F.day)]);
@@ -1694,14 +1737,22 @@ function renderDash(){
   if(!S.products.length){['dSalesCat','dTop','dDaily','dStockCat','dStock','dBills'].forEach(id=>$(id).innerHTML='');$('dBillsS').textContent='';$('dStock').innerHTML=emptyState('เมื่อมีสินค้าและการขาย กราฟสัดส่วนการขาย สินค้าขายดี และสต๊อกคงเหลือจะแสดงที่นี่');return}
   const none='<p class="nodata">ไม่มีการขายที่ตรงกับตัวกรอง</p>';
   // daily — ignores the day filter, highlights the chosen day
-  const days=S.period==='today'?1:S.period==='7d'?7:30,d0=startOfDay(Date.now())-(days-1)*DAY;
-  const ds=fSales(S.sales.filter(s=>s.at>=d0),'day');
-  const daily=Array.from({length:days},(_,i)=>{const a=d0+i*DAY;return{a,v:ds.filter(s=>s.at>=a&&s.at<a+DAY).reduce((x,s)=>x+s.total,0)}});
-  const has=daily.some(d=>d.v),dm=Math.max(...daily.map(d=>d.v),1);
-  $('dDailyS').textContent=(S.period==='all'?'30 วันล่าสุด':S.period==='today'?'วันนี้':`${days} วันล่าสุด`)+' · คลิกแท่งเพื่อดูรายวัน';
+  // sales over the range: one bar a day, or one a month when the range is longer than ~2 months
+  const nDays=Math.round((r1-r0)/DAY)+1,monthly=nDays>62,end=nextDay(r1),today0=startOfDay(Date.now());
+  const ds=fSales(S.sales.filter(s=>s.at>=r0&&s.at<end),'day'),bars=[];
+  if(!monthly)for(let a=r0;a<=r1;a=nextDay(a))bars.push({a,b:nextDay(a),lab:dl(a),full:dl(a)});
+  else for(let d=new Date(new Date(r0).getFullYear(),new Date(r0).getMonth(),1);d.getTime()<=r1;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+    const a=d.getTime(),b=new Date(d.getFullYear(),d.getMonth()+1,1).getTime();
+    bars.push({a,b,lab:d.toLocaleDateString('th-TH',{month:'short',year:'2-digit'}),full:d.toLocaleDateString('th-TH',{month:'long',year:'numeric'})})}
+  bars.forEach(x=>{const lo=Math.max(x.a,r0),hi=Math.min(x.b,end);x.v=ds.filter(s=>s.at>=lo&&s.at<hi).reduce((v,s)=>v+s.total,0)});
+  const has=bars.some(d=>d.v),dm=Math.max(...bars.map(d=>d.v),1),nb=bars.length;
+  $('dDailyT').textContent=monthly?'ยอดขายรายเดือน':'ยอดขายรายวัน';
+  $('dDailyS').textContent=monthly?`${fmt(nb)} เดือน · คลิกแท่งเพื่อดูเดือนนั้น`:(nDays===1?(r0===today0?'วันนี้':dl(r0)):`${fmt(nDays)} วัน`)+(monthly||nDays===1?'':' · คลิกแท่งเพื่อดูรายวัน');
   $('dDaily').innerHTML=`<div class="colchart"><div class="yax"><span>${has?baht(dm):'฿0'}</span><span>${has?baht(Math.round(dm/2)):''}</span><span>฿0</span></div>
-    <div class="plot"><div class="cols${F.day!=null?' has-sel':''}">${daily.map((d,i)=>`<button class="c${i===days-1?' now':''}${F.day===d.a?' is-on':''}" data-f="day" data-v="${d.a}" aria-pressed="${F.day===d.a}" title="${dl(d.a)}: ${baht(d.v)}" aria-label="${dl(d.a)} ยอดขาย ${baht(d.v)}"><span style="height:${d.v/dm*100}%"></span></button>`).join('')}</div></div>
-    <div class="xlab"><span>${dl(daily[0].a)}</span>${days>2?`<span>${dl(daily[Math.floor(days/2)].a)}</span>`:''}<span>${days>1?dl(daily[days-1].a):''}</span></div></div>`;
+    <div class="plot"><div class="cols${F.day!=null?' has-sel':''}">${bars.map(d=>{const now=today0>=d.a&&today0<d.b,on=!monthly&&F.day===d.a;
+      return monthly?`<button class="c${now?' now':''}" data-month="${d.a}" data-mend="${d.b}" title="${d.full}: ${baht(d.v)}" aria-label="${d.full} ยอดขาย ${baht(d.v)}"><span style="height:${d.v/dm*100}%"></span></button>`
+        :`<button class="c${now?' now':''}${on?' is-on':''}" data-f="day" data-v="${d.a}" aria-pressed="${on}" title="${d.full}: ${baht(d.v)}" aria-label="${d.full} ยอดขาย ${baht(d.v)}"><span style="height:${d.v/dm*100}%"></span></button>`}).join('')}</div></div>
+    <div class="xlab"><span>${bars[0].lab}</span>${nb>2?`<span>${bars[Math.floor(nb/2)].lab}</span>`:''}<span>${nb>1?bars[nb-1].lab:''}</span></div></div>`;
   // sales by category — ignores the category filter
   const soC=soldMap(fSales(base,'cat'));
   const byCat=CATS.map(c=>({k:c.id,label:c.label,color:catVar(c.id),v:Object.values(soC).filter(o=>o.cat===c.id).reduce((a,o)=>a+o.rev,0),fmt:baht}));
@@ -1734,10 +1785,17 @@ function renderDash(){
     +(bl.length>30?`<tr><td colspan="6" style="color:var(--muted);text-align:center;font-size:.84rem">แสดง 30 บิลล่าสุดจาก ${fmt(bl.length)} บิล</td></tr>`:'')
     :`<tr><td colspan="6" style="color:var(--muted);text-align:center;padding-block:24px">ไม่มีบิลที่ตรงกับตัวกรอง</td></tr>`;
 }
-$('periodSeg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.period=b.dataset.p;S.df.day=null;renderDash()}};
+$('periodSeg').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;
+  if(b.dataset.p==='custom'&&S.period!=='custom'){const[a,c]=periodRange();S.range={from:a,to:c};$('rgFrom').value=dstr(a);$('rgTo').value=dstr(c)} /* start from what is on screen */
+  S.period=b.dataset.p;S.df.day=null;$('rgErr').textContent='';renderDash();if(S.period==='custom')$('rgFrom').focus()};
+$('rgFrom').addEventListener('change',()=>setRange(parseYmd($('rgFrom').value),parseYmd($('rgTo').value)));
+$('rgTo').addEventListener('change',()=>setRange(parseYmd($('rgFrom').value),parseYmd($('rgTo').value)));
+$('rgQuick').onclick=e=>{const b=e.target.closest('[data-rq]');if(b)setRange(...quickRange(b.dataset.rq))};
+$('rgReset').onclick=()=>{S.period=DEFAULT_PERIOD;S.range=null;S.df.day=null;$('rgErr').textContent='';$('rgFrom').value='';$('rgTo').value='';renderDash();toast('กลับเป็นค่าเริ่มต้นแล้ว · แสดงข้อมูลทั้งหมด')};
 $('v-dash').addEventListener('click',e=>{
   const c=e.target.closest('[data-clear]');
   if(c){if(c.dataset.clear==='all')S.df={day:null,cat:null,pid:null};else S.df[c.dataset.clear]=null;renderDash();return}
+  const mb=e.target.closest('[data-month]');if(mb){setRange(+mb.dataset.month,Math.min(startOfDay(+mb.dataset.mend-1),startOfDay(Date.now())));return}
   const b=e.target.closest('[data-f]');if(b)setF(b.dataset.f,b.dataset.f==='day'?+b.dataset.v:b.dataset.v)});
 
 /* ---------- Excel export (.xlsx written by hand: stored ZIP + SpreadsheetML, no library) ---------- */
@@ -1878,6 +1936,7 @@ function openExport(){
   $('xmPay').innerHTML=Object.entries(PAY).map(([k,l])=>ck(k,l,true)).join('');
   $('xmSheets').innerHTML=XSHEETS.map(([k,l])=>ck(k,l,true)).join('');
   if(S.df.day!=null){xmPre=null;$('xmFrom').value=$('xmTo').value=dstr(S.df.day);paintPre()}
+  else if(S.period==='custom'){xmPre=null;const[a,b]=periodRange();$('xmFrom').value=dstr(a);$('xmTo').value=dstr(b);paintPre()}
   else{xmPre=S.period==='today'?'today':S.period==='7d'?'7d':S.period==='30d'?'30d':'all';const[a,b]=preRange(xmPre);$('xmFrom').value=dstr(a);$('xmTo').value=dstr(b);paintPre()}
   $('xm').hidden=false;xmUpdate();$('xmFrom').focus()}
 function closeX(){$('xm').hidden=true}
