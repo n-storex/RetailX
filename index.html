@@ -454,6 +454,10 @@ tr.muted td{opacity:.5}
 .cat-sw span{display:block;width:26px;height:26px;border-radius:8px;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
 .cat-sw input:checked+span{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
 .cat-sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.st-name{min-width:150px}
+.st-q{font-weight:600}
+@media (max-width:720px){.st-q.bad{color:var(--bad)}.st-q.warn{color:var(--warn)}}
+.st-name .uname .mono{font-size:.72rem}
 .srow{cursor:pointer}
 .srow.is-on td{background:var(--accent-soft)}
 .srow.is-on td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
@@ -662,7 +666,7 @@ td small{color:var(--muted);font-size:.75rem}
         <p class="auth-hint" id="suImport" hidden>มีข้อมูลเดิมอยู่แล้ว? <button class="linkbtn" type="button" data-bk-import>นำเข้าไฟล์ pos-data.json หรือไฟล์สำรอง</button></p>
       </form>
     </div>
-    <div class="auth-f"><span class="sdot" id="authDot"></span><span id="authState">กำลังเชื่อมต่อข้อมูล…</span><span class="ver">v2.7 ออนไลน์</span></div>
+    <div class="auth-f"><span class="sdot" id="authDot"></span><span id="authState">กำลังเชื่อมต่อข้อมูล…</span><span class="ver">v2.8 ออนไลน์</span></div>
   </div>
 </div>
 
@@ -823,7 +827,7 @@ td small{color:var(--muted);font-size:.75rem}
       <div class="card">
         <div class="card-h"><div><h3>สต๊อกคงเหลือ</h3><span class="s">คลิกรายการเพื่อดูความเคลื่อนไหวเฉพาะสินค้านั้น</span></div><div class="chips" id="stockCats"></div></div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>สินค้า</th><th class="sm-hide">หมวด</th><th class="r sm-hide">รับเข้า</th><th class="r sm-hide">ขาย</th><th class="r sm-hide">ปรับ</th><th class="r">คงเหลือ</th><th>สถานะ</th><th id="stockAdjTh"></th></tr></thead>
+          <thead><tr><th>สินค้า</th><th class="sm-hide">หมวด</th><th class="r sm-hide">รับเข้า</th><th class="r sm-hide">ขาย</th><th class="r sm-hide">ปรับ</th><th class="r">คงเหลือ</th><th class="sm-hide">สถานะ</th><th id="stockAdjTh"></th></tr></thead>
           <tbody id="stockRows"></tbody>
         </table></div>
       </div>
@@ -1224,7 +1228,7 @@ const BAR_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* ---------- viewers ---------- */
 async function openZoom(pid){const p=prodById(pid);if(!p||!p.img)return;const box=$('lbBox');box.classList.remove('zoomed');
   $('lbImg').removeAttribute('src');$('lbImg').alt=p.name+' '+p.color;
-  $('lbCap').innerHTML=`<b>${esc(p.name)}</b><span>สี${esc(p.color)} · ${catLabel(p.cat)}</span><span class="num">${baht(p.price)}</span>${p.code?`<span class="mono">${esc(p.code)}</span>`:''}`;
+  $('lbCap').innerHTML=`<b>${esc(p.name)}</b><span>สี${esc(p.color)} · ${esc(catLabel(p.cat))}</span><span class="num">${baht(p.price)}</span><span>คงเหลือ ${fmt(stockMap()[p.id]||0)} ชิ้น</span>${p.code?`<span class="mono">${esc(p.code)}</span>`:''}`;
   $('lb').hidden=false;const u=await imgUrl(p.img);if(u)$('lbImg').src=u}
 $('lbImg').onclick=()=>$('lbBox').classList.toggle('zoomed');
 let cmPid=null;
@@ -1607,10 +1611,10 @@ function renderStock(){
   $('stockAdjTh').hidden=!canAdj;
   $('stockRows').innerHTML=!S.products.length?`<tr><td colspan="8">${emptyState('เพิ่มสินค้าก่อน แล้วจึงรับสินค้าเข้าสต๊อกได้')}</td></tr>`
    :list.map(p=>{const st=sm[p.id]||0,[k,t]=status(p,st),on=S.stockPid===p.id,a=am[p.id]||0;
-    return `<tr class="srow${p.active===false?' muted':''}${on?' is-on':''}" data-spid="${p.id}" tabindex="0" aria-pressed="${on}" title="${on?'คลิกอีกครั้งเพื่อดูทุกรายการ':'ดูความเคลื่อนไหวของสินค้านี้'}"><td><span class="pname">${thumb(p,'xs')}${esc(p.name)} <span class="c2">${esc(p.color)}</span></span></td>
+    return `<tr class="srow${p.active===false?' muted':''}${on?' is-on':''}" data-spid="${p.id}" tabindex="0" aria-pressed="${on}" title="${on?'คลิกอีกครั้งเพื่อดูทุกรายการ':'ดูความเคลื่อนไหวของสินค้านี้'}"><td class="st-name"><span class="pname">${thumbBtn(p)}<span class="uname"><span>${esc(p.name)}</span><span class="c2">สี${esc(p.color)}${p.code?` · <span class="mono">${esc(p.code)}</span>`:''}</span></span></span></td>
      <td class="sm-hide"><span class="pill cat">${esc(catLabel(p.cat))}</span></td><td class="r num sm-hide">${fmt(im[p.id]||0)}</td><td class="r num sm-hide">${fmt(so[p.id]?.qty||0)}</td>
      <td class="r num sm-hide" style="color:${a>0?'var(--ok)':a<0?'var(--bad)':'var(--muted)'}">${a?(a>0?'+':'−')+fmt(Math.abs(a)):'—'}</td>
-     <td class="r num" style="font-weight:600">${fmt(st)}</td><td><span class="pill ${k}">${t}</span></td>
+     <td class="r num st-q ${k}" title="${t}">${fmt(st)}</td><td class="sm-hide"><span class="pill ${k}">${t}</span></td>
      ${canAdj?`<td style="text-align:right"><button class="btn sm" type="button" data-adj="${p.id}" data-w>ปรับ</button></td>`:''}</tr>`}).join('');
   // movements follow the stock table: selected product, else selected category
   const okMv=m=>S.stockPid?m.pid===S.stockPid:(S.stockCat==='all'||m.cat===S.stockCat);
